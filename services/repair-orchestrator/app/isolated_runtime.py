@@ -1078,12 +1078,15 @@ class IsolatedRuntime:
         if not self.node or not all(path.is_file() for path in required):
             return
         # Query actual Chromium availability without launching or importing candidate code.
+        # Launch sandboxed, as the trusted runner does, so a host that cannot start
+        # Chromium's sandbox withholds readiness instead of failing every execution.
         process = await ManagedProcess.start(
             self.node,
             "--input-type=module",
             "-e",
             "import {chromium} from '@playwright/test'; "
-            "const browser=await chromium.launch({headless:true}); await browser.close();",
+            "const browser=await chromium.launch({headless:true,chromiumSandbox:true}); "
+            "await browser.close();",
             cwd=self.root / "tools/browser-runner",
             env=self._trusted_environment(),
         )
