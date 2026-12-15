@@ -34,7 +34,7 @@
 import { performance } from "node:perf_hooks";
 import { chromium, type Browser, type BrowserContext, type Page, type Request, type Response } from "@playwright/test";
 import { truncateUtf8 } from "./evidence.js";
-import { browserEnvironment } from "./env.js";
+import { browserLaunchOptions, isSandboxUnavailable } from "./launch.js";
 
 export const DEFAULT_MAX_ACTIONS = 15;
 export const MAX_CRAWL_ACTIONS = 100;
@@ -938,9 +938,12 @@ export async function runAutonomousCrawler(options: CrawlOptions): Promise<Crawl
   let browser = options.browser;
   const ownsBrowser = browser === undefined;
   try {
-    browser ??= await chromium.launch({ headless: true, env: browserEnvironment() });
+    browser ??= await chromium.launch(browserLaunchOptions());
   } catch (error) {
-    return finish({ status: "error", ...summary(), error: `Chromium could not launch: ${firstLine(error)}` });
+    const reason = isSandboxUnavailable(error)
+      ? "its sandbox is unavailable on this host (it needs unprivileged user namespaces), and the crawler never runs without it"
+      : firstLine(error);
+    return finish({ status: "error", ...summary(), error: `Chromium could not launch: ${reason}` });
   }
 
   let context: BrowserContext | undefined;

@@ -139,7 +139,9 @@ project reproduction contract through `faultline run`.
 
 The crawler subprocess receives only browser discovery and basic system
 environment variables. Provider keys, controller credentials and Node injection
-settings are not forwarded; this does not add a browser resource or network sandbox.
+settings are not forwarded. Chromium runs with its own renderer sandbox; a host
+that cannot start it gets a launch error, never a `--no-sandbox` retry. Neither
+adds a browser resource or network sandbox.
 
 ## Integrations
 

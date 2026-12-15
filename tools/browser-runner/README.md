@@ -48,6 +48,8 @@ Other flags: `--artifacts-dir`, `--timeout-ms` (max 20000), `--execution-id`. Ru
 
 Exit codes: `0` passed, `1` assertion failed, `2` runner/infrastructure error, `3` timed out. The canonical verdict has no timeout value, so a timeout reports verdict `error`, exit code `3`, and a `runner_error` observation with `data.reason = "timeout"`. The report is the machine channel; stdout is a human summary.
 
+Both the checkout run and `--crawl` launch Chromium with its sandbox on (`src/launch.ts`) and only the allowlisted environment (`src/env.ts`). The orchestrator starts this runner directly on the host, outside its Bubblewrap boundary, so this sandbox is what isolates a visited page from the host. On a host without unprivileged user namespaces, the launch fails with exit code `2` and is not retried with `--no-sandbox`.
+
 ## Tests
 
 - `npm run check`: typecheck, build, and pure unit tests (`--project=unit`, no browser).

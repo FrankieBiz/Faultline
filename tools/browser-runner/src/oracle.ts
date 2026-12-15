@@ -37,8 +37,8 @@ import {
   type ObservationKind,
   type RunOutcome,
 } from "./contracts.js";
-import { browserEnvironment } from "./env.js";
 import { ArtifactStore, PageEvidenceCollector, truncateUtf8 } from "./evidence.js";
+import { browserLaunchOptions } from "./launch.js";
 import {
   FIXTURE_CATALOG,
   PRIMARY_PRODUCT_ID,
@@ -538,7 +538,7 @@ export async function executeCheckoutScenario(options: CheckoutScenarioOptions):
     await store.init();
     let browser = options.browser;
     if (!browser) {
-      ownedBrowser = await chromium.launch({ headless: true, env: browserEnvironment() });
+      ownedBrowser = await chromium.launch(browserLaunchOptions());
       browser = ownedBrowser;
     }
     state.step = "create_context";
