@@ -183,6 +183,14 @@ preview URL, the workflow tests itself. It
 starts a healthy store that must pass, then a store with a broken checkout
 that must exit exactly 1 with `POST /api/checkout` in its fix prompt.
 
+Chromium's sandbox needs unprivileged user namespaces, which Ubuntu 23.10 and
+later restrict through AppArmor. The workflow lifts that restriction on the
+disposable runner with `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`
+before the gate runs. Without that step, the crawl stops with "Chromium could not
+launch: its sandbox is unavailable on this host"; it never falls back to
+`--no-sandbox`. On a long-lived Ubuntu host, see "Ubuntu 24.04" in
+[`deploy/README.md`](../deploy/README.md) for the options and their trade-offs.
+
 ### Git pre-push hook
 
 [`.githooks/pre-push`](../.githooks/pre-push) blocks `git push` when the local

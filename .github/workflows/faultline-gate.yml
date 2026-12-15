@@ -58,6 +58,14 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
           npm run build
+      # The crawler keeps Chromium's sandbox on, which needs unprivileged user
+      # namespaces. Ubuntu 23.10+ restricts them through AppArmor; lift that on
+      # this disposable runner instead of dropping the sandbox.
+      - name: Allow Chromium's sandbox
+        run: |
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
 
       # With no preview configured, the gate checks itself on two fixture
       # stores: a healthy one it must pass and a broken one it must block.
