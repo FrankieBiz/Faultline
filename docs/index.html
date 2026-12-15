@@ -2584,6 +2584,8 @@ jobs:
       - name: Build the FaultLine crawler
         working-directory: .faultline/tools/browser-runner
         run: npm ci && npx playwright install --with-deps chromium && npm run build
+      - name: Allow Chromium's sandbox (Ubuntu restricts user namespaces)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Start the preview
         run: |
           npm ci && npm run build
